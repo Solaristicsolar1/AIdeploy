@@ -1,0 +1,123 @@
+name: Deploy AutoDeploy AI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install flake8 black mypy
+          pip install -r requirements.txt
+      
+      - name: Lint with flake8
+        run: flake8 agents/ mcp_server/
+      
+      - name: Check formatting with black
+        run: black --check agents/ mcp_server/
+      
+      - name: Type check with mypy
+        run: mypy agents/ mcp_server/
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install -r requirements.txt
+      
+      - name: Run tests
+        run: |
+          pytest agents/test_*.py --cov=agents --cov-report=xml
+          pytest mcp_server/test_*.py --cov=mcp_server --cov-report=xml
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+
+  deploy-staging:
+    if: github.ref == 'refs/heads/develop'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install CDK
+        run: npm install -g aws-cdk
+      
+      - name: Install dependencies
+        run: |
+          cd infrastructure
+          npm install
+      
+      - name: Deploy to staging
+        run: |
+          cd infrastructure
+          cdk deploy --context env=staging --require-approval never
+
+  deploy-production:
+    if: github.ref == 'refs/heads/main'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install CDK
+        run: npm install -g aws-cdk
+      
+      - name: Install dependencies
+        run: |
+          cd infrastructure
+          npm install
+      
+      - name: Deploy to production
+        run: |
+          cd infrastructure
+          cdk deploy --context env=prod --require-approval never

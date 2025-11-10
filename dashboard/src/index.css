@@ -1,0 +1,47 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-light-bg dark:bg-dark-bg text-slate-900 dark:text-slate-100;
+    font-family: 'Inter', system-ui, sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+@layer components {
+  .gradient-border {
+    @apply relative overflow-hidden rounded-lg;
+  }
+  
+  .gradient-border::before {
+    content: '';
+    @apply absolute inset-0 rounded-lg p-[1px] bg-gradient-to-r from-blue-500 to-purple-500;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: xor;
+  }
+  
+  .neon-glow {
+    @apply shadow-lg shadow-blue-500/25 dark:shadow-blue-400/25;
+    transition: all 0.3s ease;
+  }
+  
+  .neon-glow:hover {
+    @apply shadow-xl shadow-blue-500/40 dark:shadow-blue-400/40;
+  }
+  
+  .chat-message {
+    @apply animate-fade-in;
+  }
+  
+  .agent-active {
+    @apply animate-glow;
+  }
+}
