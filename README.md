@@ -106,17 +106,46 @@ graph LR
 - GitHub repository
 - Node.js 18+ and Python 3.11+
 
-### 1. Deploy Infrastructure
+### Development Setup
+
+After cloning the repository, install dependencies for each component:
+
+**Frontend:**
+```bash
+cd frontend
+npm install
+```
+
+**Dashboard:**
+```bash
+cd dashboard
+npm install
+```
+
+**Backend:**
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**Infrastructure:**
 ```bash
 cd infrastructure
 npm install
+```
+
+### 1. Deploy Infrastructure
+```bash
+cd infrastructure
 cdk deploy --context env=staging
 ```
 
 ### 2. Start Dashboard
 ```bash
 cd dashboard  
-npm install && npm run dev
+npm run dev
 # Opens at http://localhost:3000
 ```
 
